@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Call {
+  id                   String       @id @default(cuid())
+  sid                  String       @unique
+  direction            String
+  fromNumberHash       String
+  toNumberHash         String
+  status               String
+  outcome              String?
+  summary              String?
+  transcriptCiphertext String?
+  transcriptIv         String?
+  metadataJson         Json?
+  startedAt            DateTime
+  endedAt              DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  lead                 Lead?
+  appointments         Appointment[]
+  messages             Message[]
+}
+
+model Lead {
+  id                String   @id @default(cuid())
+  callId            String   @unique
+  phoneHash         String
+  emailHash         String?
+  contactCiphertext String
+  contactIv         String
+  industry          String?
+  mainChallenge     String?
+  servicesInterested Json?
+  timeline          String?
+  budgetRange       String?
+  isDecisionMaker   Boolean?
+  source            String?
+  crmStatus         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  call              Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
+  appointments      Appointment[]
+
+  @@index([phoneHash])
+}
+
+model Appointment {
+  id                String   @id @default(cuid())
+  callId            String?
+  leadId            String?
+  contactCiphertext String
+  contactIv         String
+  slotStart         DateTime
+  slotEnd           DateTime
+  timezone          String
+  status            String
+  calendarEventId   String?
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  call              Call?    @relation(fields: [callId], references: [id], onDelete: SetNull)
+  lead              Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+}
+
+model Message {
+  id                String   @id @default(cuid())
+  callId            String
+  phoneHash         String
+  contactCiphertext String
+  contactIv         String
+  urgency           String
+  resolvedFlag      Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  call              Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([phoneHash])
+}
+
+model SuppressionList {
+  id         String   @id @default(cuid())
+  phoneHash  String   @unique
+  reason     String
+  createdAt  DateTime @default(now())
+}

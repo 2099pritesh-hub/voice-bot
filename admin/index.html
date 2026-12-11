@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Receptionist Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/admin/assets/admin.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">AI Voice Receptionist</p>
+          <h1>Admin Flight Deck</h1>
+          <p class="hero-text">
+            Monitor calls, review lead intake, launch outbound follow-ups, and keep the receptionist behaving like a
+            real front desk instead of a black box.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="refresh-dashboard" class="button button-primary">Refresh Live Data</button>
+          <p id="last-updated" class="muted">Waiting for first sync...</p>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Overview</p>
+              <h2>Operations Snapshot</h2>
+            </div>
+            <div id="status-pill" class="status-pill">Loading</div>
+          </div>
+          <div id="metric-cards" class="metric-grid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">System</p>
+              <h2>Agency Profile</h2>
+            </div>
+          </div>
+          <div id="agency-overview" class="stack"></div>
+        </section>
+
+        <section class="panel panel-wide simulator-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Simulator</p>
+              <h2>Local Voice Outbound Test</h2>
+            </div>
+          </div>
+          <div class="simulator-grid">
+            <form id="simulator-start-form" class="stack form-grid">
+              <label>
+                <span>Prospect Phone</span>
+                <input name="phoneNumber" placeholder="+15551234567" value="+15551234567" required />
+              </label>
+              <label>
+                <span>Call Type</span>
+                <select name="callType" required>
+                  <option value="lead_follow_up">Lead Follow-up</option>
+                  <option value="consultation_reminder">Consultation Reminder</option>
+                  <option value="re_engagement">Re-engagement</option>
+                  <option value="review_request">Review Request</option>
+                </select>
+              </label>
+              <label>
+                <span>Prospect Timezone</span>
+                <input name="recipientTimezone" placeholder="Asia/Kolkata" value="Asia/Kolkata" required />
+              </label>
+              <label>
+                <span>Context JSON</span>
+                <textarea name="context" rows="4" placeholder='{"contactName":"Jamie","service":"SEO"}'></textarea>
+              </label>
+              <label>
+                <span>Voice Mode</span>
+                <label class="checkbox-row">
+                  <input id="simulator-auto-voice" type="checkbox" checked />
+                  <span>Hands-free voice demo: auto-listen after the bot speaks and stop on silence</span>
+                </label>
+              </label>
+              <div class="voice-actions">
+                <button class="button button-primary" type="submit">Start Demo Call</button>
+                <button id="simulator-record" class="button button-ghost" type="button">Start Hands-Free Voice</button>
+                <button id="simulator-stop" class="button button-ghost" type="button" disabled>Stop Voice Demo</button>
+              </div>
+            </form>
+
+            <div class="stack">
+              <div class="status-card">
+                <strong>Session Status</strong>
+                <p id="simulator-status">No simulator session started yet.</p>
+              </div>
+              <form id="simulator-text-form" class="stack">
+                <label>
+                  <span>Manual Text Turn</span>
+                  <textarea id="simulator-text" rows="5" placeholder="Type what the prospect says if you want to test without using the microphone."></textarea>
+                </label>
+                <button class="button button-primary" type="submit">Send Text Turn</button>
+              </form>
+              <audio id="simulator-audio" controls class="simulator-audio"></audio>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Realtime</p>
+              <h2>Conversation Transcript</h2>
+            </div>
+          </div>
+          <div id="simulator-transcript" class="transcript-feed">
+            <div class="empty-state">Start a demo call to see the transcript here.</div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Realtime</p>
+              <h2>Field And Persistence Updates</h2>
+            </div>
+          </div>
+          <div class="live-update-grid">
+            <div id="simulator-fields" class="stack">
+              <div class="empty-state">No extracted lead, appointment, or message data yet.</div>
+            </div>
+            <div id="simulator-persistence" class="stack">
+              <div class="empty-state">Database or memory persistence events will appear here.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Actions</p>
+              <h2>Launch Outbound Call</h2>
+            </div>
+          </div>
+          <form id="outbound-form" class="stack form-grid">
+            <label>
+              <span>Phone Number</span>
+              <input name="phoneNumber" placeholder="+15551234567" required />
+            </label>
+            <label>
+              <span>Call Type</span>
+              <select name="callType" required>
+                <option value="lead_follow_up">Lead Follow-up</option>
+                <option value="consultation_reminder">Consultation Reminder</option>
+                <option value="re_engagement">Re-engagement</option>
+                <option value="review_request">Review Request</option>
+              </select>
+            </label>
+            <label>
+              <span>Recipient Timezone</span>
+              <input name="recipientTimezone" placeholder="America/New_York" value="America/New_York" required />
+            </label>
+            <div class="split-fields">
+              <label>
+                <span>Window Start</span>
+                <input name="windowStart" value="08:00" required />
+              </label>
+              <label>
+                <span>Window End</span>
+                <input name="windowEnd" value="21:00" required />
+              </label>
+            </div>
+            <label>
+              <span>Context JSON</span>
+              <textarea
+                name="context"
+                rows="5"
+                placeholder='{"contactName":"Jamie","appointmentIso":"2026-07-24T16:00:00.000Z"}'
+              ></textarea>
+            </label>
+            <button class="button button-primary" type="submit">Start Outbound Call</button>
+          </form>
+          <pre id="outbound-result" class="result-box">No outbound call launched yet.</pre>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Privacy</p>
+              <h2>Delete Caller Data</h2>
+            </div>
+          </div>
+          <form id="delete-form" class="stack">
+            <label>
+              <span>Phone Number</span>
+              <input name="phoneNumber" placeholder="+15551234567" required />
+            </label>
+            <button class="button button-ghost" type="submit">Delete Caller Records</button>
+          </form>
+          <pre id="delete-result" class="result-box">No deletion run yet.</pre>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Calls</p>
+              <h2>Recent Call Log</h2>
+            </div>
+          </div>
+          <div id="recent-calls" class="data-list"></div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Pipeline</p>
+              <h2>New Leads</h2>
+            </div>
+          </div>
+          <div id="recent-leads" class="data-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Calendar</p>
+              <h2>Upcoming Appointments</h2>
+            </div>
+          </div>
+          <div id="appointments" class="data-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Inbox</p>
+              <h2>Open Messages</h2>
+            </div>
+          </div>
+          <div id="messages" class="data-list"></div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Suppression</p>
+              <h2>Do-Not-Call State</h2>
+            </div>
+          </div>
+          <div id="suppression-list" class="data-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="empty-state-template">
+      <div class="empty-state">Nothing here yet.</div>
+    </template>
+
+    <script src="/admin/assets/admin.js" defer></script>
+  </body>
+</html>

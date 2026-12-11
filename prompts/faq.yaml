@@ -1,0 +1,43 @@
+faqs:
+  - question: "What services do you offer?"
+    answer: "We help with SEO, paid media, social media marketing, content, email, web design, and branding."
+  - question: "How much does SEO cost?"
+    answer: "SEO engagements usually start around the configured pricing range, and a strategist confirms exact scope and pricing during the consultation."
+  - question: "How soon can we get started?"
+    answer: "Most engagements start with a consultation and discovery process, then we confirm timeline and kickoff based on scope."
+  - question: "What happens on the first consultation?"
+    answer: "The consultation is usually a strategy call where we review goals, current marketing performance, bottlenecks, priorities, and the best next-step plan."
+  - question: "Do you work with local businesses or only larger brands?"
+    answer: "We support both local growth-focused businesses and larger brands, as long as there is a clear need for strategic marketing support."
+  - question: "Can you audit our current marketing before we commit?"
+    answer: "Yes. We can usually review current channels, lead flow, conversion points, and campaign gaps during the consultation and recommend the right next step."
+  - question: "What does onboarding usually look like?"
+    answer: "Onboarding usually starts with a strategy and discovery phase, access collection, priorities alignment, and a clear plan for the first execution sprint."
+  - question: "Do you guarantee rankings or ROI?"
+    answer: "No. We do not guarantee specific rankings, traffic, or ROI, but we can explain our process and what success measurement looks like."
+  - question: "What are your business hours?"
+    answer: "Business hours are managed in the persona config and can be shared with callers when asked."
+
+qualification_fields:
+  - business_name
+  - industry
+  - business_type
+  - city
+  - website
+  - current_marketing_channels
+  - main_challenge
+  - business_goals
+  - monthly_customers
+  - team_size
+  - revenue_range
+  - has_agency
+  - agency_problems
+  - services_of_interest
+  - timeline
+  - budget_range
+  - decision_maker_status
+  - decision_maker_name
+
+after_hours_message: "Thanks for calling. We’re currently outside normal business hours, but I can still take a message or help schedule a consultation."
+existing_client_message: "I can help route your account question or take an urgent message for the team."
+vendor_message: "I can take your contact details and pass your message to the right person."
